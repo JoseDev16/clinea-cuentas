@@ -89,7 +89,7 @@ class Bienvenidas
         ];
     }
 
-    /** 50366781544 → +503 6678-1544 */
+    /** 50379647141 → +503 7964-7141 */
     public static function telefonoVisible(string $digitos): string
     {
         $d = preg_replace('/\D/', '', $digitos);

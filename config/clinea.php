@@ -80,7 +80,7 @@ return [
     // Wompi no admite el día 29-31 en todos los meses; se cobra a más tardar el 28.
     'dia_cobro_maximo' => 28,
 
-    'whatsapp_soporte' => env('CLINEA_WHATSAPP', '50366781544'),
+    'whatsapp_soporte' => env('CLINEA_WHATSAPP', '50379647141'),
     'correo_soporte' => env('CLINEA_CORREO_SOPORTE', 'hello@fstudios.dev'),
 
     // Así se escribe la marca en todo lo que ve el cliente: sin tilde.

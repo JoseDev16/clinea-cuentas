@@ -286,7 +286,7 @@ class ContratarTest extends TestCase
 
         $this->assertStringContainsString('¡Hola, Dra. Ana López! Te damos la bienvenida a Clinea.', $html);
         $this->assertStringContainsString('12:30 p. m.', $html);
-        $this->assertStringContainsString('+503 6678-1544', $html);
+        $this->assertStringContainsString('+503 7964-7141', $html);
         $this->assertStringContainsString('Expediente + WhatsApp', $html);
         $this->assertStringNotContainsString('Clínea', $html);
 
