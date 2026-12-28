@@ -90,8 +90,8 @@
         <td style="width:4%"></td>
         <td class="caja" style="width:54%">
           <h2>Lo que sigue</h2>
-          <table class="paso"><tr><td class="num">1</td><td><b>Preparamos tu clínica</b> en {{ $marca }} con tu nombre y tus datos.</td></tr></table>
-          <table class="paso"><tr><td class="num">2</td><td><b>En menos de {{ $horas }} horas</b> te enviamos por correo y WhatsApp el enlace para entrar.</td></tr></table>
+          <table class="paso"><tr><td class="num">1</td><td><b>Configura tu clínica</b> con el botón del correo: horarios, equipo y tu receta.</td></tr></table>
+          <table class="paso"><tr><td class="num">2</td><td><b>En menos de {{ $horas }} horas</b> desde que mandes tus datos te llegan los accesos por correo.</td></tr></table>
           <table class="paso"><tr><td class="num">3</td><td><b>Un técnico te escribe</b> por WhatsApp y te acompaña en tu primer ingreso.</td></tr></table>
         </td>
       </tr>

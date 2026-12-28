@@ -142,6 +142,42 @@ return [
         'Odontología', 'Fisioterapia', 'Otra especialidad',
     ],
 
+    /*
+     * Formulario «Configura tu clínica»: el doctor llena sus datos con un enlace
+     * privado, José los revisa y el servidor levanta la instancia
+     * (scripts/servidor/atender-altas.sh del EMR). Solo clínicas médicas y de
+     * psicología: las dentales y las veterinarias se siguen creando a mano.
+     */
+    'altas' => [
+        'dominio' => 'clinea.app',
+        'dias_enlace' => (int) env('CLINEA_ALTAS_DIAS_ENLACE', 30),
+        // A este correo se crea el súper administrador de cada instancia y le
+        // llega la copia de los accesos.
+        'super_admin' => env('CLINEA_ALTAS_SUPER_ADMIN', 'hello@fstudios.dev'),
+        // Días que se guardan (cifradas) las contraseñas por si hay que reenviarlas.
+        'dias_accesos' => 7,
+        // Dónde viven las instancias en el servidor, para no proponer un subdominio usado.
+        'carpeta_instancias' => env('CLINEA_ALTAS_CARPETA', '/var/www'),
+        'subdominios_reservados' => ['www', 'mail', 'smtp', 'imap', 'pop', 'ftp', 'send', 'resend', 'ns1', 'ns2', 'cuentas'],
+
+        'especialidades' => [
+            'Medicina general', 'Medicina familiar', 'Medicina interna', 'Pediatría', 'Ginecología y obstetricia',
+            'Alergología e inmunología', 'Cardiología', 'Cirugía general', 'Dermatología', 'Endocrinología', 'Fisioterapia',
+            'Gastroenterología', 'Geriatría', 'Hematología', 'Infectología', 'Nefrología', 'Neumología', 'Neurología',
+            'Nutrición', 'Oftalmología', 'Oncología', 'Optometría', 'Ortopedia y traumatología', 'Otorrinolaringología',
+            'Psicología', 'Psiquiatría', 'Reumatología', 'Urología',
+        ],
+        // Estas carreras no siempre tienen número de junta o colegiado médico.
+        'junta_opcional' => ['Fisioterapia', 'Nutrición', 'Optometría', 'Psicología', 'otra'],
+
+        // Lo mismo que Clinica::CREDENCIALES y el prefijo telefónico del EMR.
+        'paises' => [
+            'SV' => ['bandera' => '🇸🇻', 'prefijo' => '+503', 'junta' => 'Número de junta', 'sigla' => 'JVPM', 'entidad' => 'Junta de Vigilancia de la Profesión Médica'],
+            'GT' => ['bandera' => '🇬🇹', 'prefijo' => '+502', 'junta' => 'Número de colegiado', 'sigla' => 'Col.', 'entidad' => 'Colegio de Médicos y Cirujanos de Guatemala'],
+            'HN' => ['bandera' => '🇭🇳', 'prefijo' => '+504', 'junta' => 'Número de colegiado', 'sigla' => 'C.M.H.', 'entidad' => 'Colegio Médico de Honduras'],
+        ],
+    ],
+
     'direccion_fstudios' => 'Plaza El Triángulo, Avenida Roosevelt Sur, San Miguel, El Salvador',
 
     // Orígenes desde los que se acepta el formulario de contratar (la landing).

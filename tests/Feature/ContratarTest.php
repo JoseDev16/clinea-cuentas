@@ -273,7 +273,7 @@ class ContratarTest extends TestCase
         $this->assertNotNull(Suscripcion::sole()->revisada_at);
     }
 
-    public function test_el_correo_de_bienvenida_lleva_la_marca_la_hora_prometida_y_el_soporte(): void
+    public function test_el_correo_de_bienvenida_lleva_la_marca_el_formulario_y_el_soporte(): void
     {
         Carbon::setTestNow('2026-10-03 09:30');
         $s = Suscripcion::create([
@@ -285,7 +285,8 @@ class ContratarTest extends TestCase
         $html = (new Bienvenida($s))->render();
 
         $this->assertStringContainsString('¡Hola, Dra. Ana López! Te damos la bienvenida a Clinea.', $html);
-        $this->assertStringContainsString('12:30 p. m.', $html);
+        $this->assertStringContainsString('En menos de 3 horas desde que nos mandes tus datos', $html);
+        $this->assertStringContainsString('Configurar mi clínica', $html);
         $this->assertStringContainsString('+503 7964-7141', $html);
         $this->assertStringContainsString('Expediente + WhatsApp', $html);
         $this->assertStringNotContainsString('Clínea', $html);

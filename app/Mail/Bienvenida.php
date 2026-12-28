@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Suscripcion;
+use App\Services\Altas;
 use App\Services\Bienvenidas;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -25,7 +26,7 @@ class Bienvenida extends Mailable
             from: new Address(config('mail.from.address'), config('clinea.marca')),
             // Si responde, le llega a una persona del equipo y no a no-reply.
             replyTo: [new Address(config('clinea.correo_soporte'), 'Equipo de '.config('clinea.marca'))],
-            subject: 'Te damos la bienvenida a '.config('clinea.marca').': ya estamos preparando '.$this->suscripcion->clinica,
+            subject: 'Te damos la bienvenida a '.config('clinea.marca').': configura '.$this->suscripcion->clinica,
         );
     }
 
@@ -34,7 +35,11 @@ class Bienvenida extends Mailable
         return new Content(
             view: 'mail.bienvenida',
             text: 'mail.bienvenida-texto',
-            with: app(Bienvenidas::class)->datos($this->suscripcion),
+            with: [
+                ...app(Bienvenidas::class)->datos($this->suscripcion),
+                // Su enlace privado para configurar la clínica.
+                'formulario' => app(Altas::class)->paraSuscripcion($this->suscripcion)->enlace(),
+            ],
         );
     }
 

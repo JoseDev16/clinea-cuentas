@@ -38,6 +38,14 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(40)->by('todas-demo')->response($this->demasiadas(...)),
         ]);
 
+        // «Configura tu clínica»: la clave del enlace no se puede adivinar, pero
+        // tampoco se deja probar sin fin ni subir logos en bucle.
+        RateLimiter::for('configurar', fn (Request $request) => [
+            Limit::perMinute(120)->by('configurar:'.$request->ip())->response($this->demasiadas(...)),
+        ]);
+        RateLimiter::for('configurar-logo', fn (Request $request) => Limit::perHour(40)->by('logo:'.$request->ip())
+            ->response(fn () => response()->json(['error' => 'Subiste muchos logos seguidos. Espera unos minutos.'], 429)));
+
         // Login del panel: por IP y por correo (aunque cambie de IP).
         RateLimiter::for('entrar', fn (Request $request) => [
             Limit::perMinute(5)->by('ip:'.$request->ip()),

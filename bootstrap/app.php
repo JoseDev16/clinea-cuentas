@@ -15,7 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Los formularios de la landing (Contratar y Prueba gratis) vienen de
         // una página estática, que no tiene token CSRF; se protegen con chequeo
         // de Origin, campo trampa y límites (ver FormularioPublico).
-        $middleware->validateCsrfTokens(except: ['contratar', 'demo', 'cuentas/wompi/webhook', 'cuentas/api/demo']);
+        // «Configura tu clínica» se protege con la clave de su enlace: quien no
+        // la tiene no puede armar la petición. Así el doctor puede dejar la
+        // página abierta toda la tarde sin que se le venza al guardar.
+        $middleware->validateCsrfTokens(except: ['contratar', 'demo', 'cuentas/wompi/webhook', 'cuentas/api/demo', 'cuentas/configurar/*']);
         $middleware->redirectUsersTo(fn () => route('cuentas.index'));
         $middleware->web(append: [\App\Http\Middleware\CabecerasSeguridad::class]);
     })

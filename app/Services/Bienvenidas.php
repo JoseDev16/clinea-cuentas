@@ -53,7 +53,6 @@ class Bienvenidas
     /** Lo que comparten el correo y la carta. */
     public function datos(Suscripcion $s): array
     {
-        $promesa = $s->instanciaPrometidaPara() ?? now()->addHours(config('clinea.horas_instancia'));
         $usd = '$'.number_format((float) $s->monto, 2);
         // Honduras y Guatemala: precio anunciado en su moneda, cobro en dólares.
         $unico = $s->tipo === 'unico';
@@ -79,8 +78,6 @@ class Bienvenidas
                 ? ($anunciado ? "{$anunciado} por 1 mes (pagado: US{$usd})" : "{$usd} por 1 mes")
                 : null,
             'horas' => config('clinea.horas_instancia'),
-            'promesaHora' => $promesa->locale('es')->isoFormat('h:mm a'),
-            'promesaDia' => $promesa->isSameDay(now()) ? 'hoy' : $promesa->locale('es')->isoFormat('dddd D [de] MMMM'),
             'fecha' => now()->locale('es')->isoFormat('D [de] MMMM [de] YYYY'),
             'whatsappUrl' => 'https://wa.me/'.$whatsapp.'?text='.rawurlencode("Hola, soy {$s->nombre_contacto} de {$s->clinica}. ".($unico ? 'Acabo de pagar mi mes de Clinea.' : 'Acabo de suscribirme a Clinea.')),
             'whatsappVisible' => self::telefonoVisible($whatsapp),

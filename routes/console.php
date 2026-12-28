@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Alta;
+use App\Services\Altas;
 use App\Services\InstanciaDemo;
 use App\Services\ReenvioDemoDental;
 use App\Models\User;
@@ -9,6 +11,7 @@ use App\Services\RevisorSuscripciones;
 use App\Services\PagosUnicos;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use Symfony\Component\Console\Output\OutputInterface;
 
 Artisan::command('cuentas:revisar
     {--recientes : Solo las que pidieron su enlace hace poco y no se han suscrito (la revisión de cada minuto)}
@@ -60,6 +63,32 @@ Schedule::command('cuentas:pagos-unicos')->everyFiveMinutes()->withoutOverlappin
 
 // Cada 10 minutos: quién entró a su demo (para el panel de demos).
 Schedule::command('cuentas:actividad-demos')->everyTenMinutes()->withoutOverlapping();
+
+// Los dos comandos con los que el servidor crea las clínicas aprobadas en el
+// panel. Los corre root cada minuto (scripts/servidor/atender-altas.sh del EMR).
+Artisan::command('cuentas:alta-siguiente', function (Altas $altas) {
+    if ($alta = $altas->siguiente()) {
+        $this->output->writeln(json_encode($alta, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
+    }
+})->purpose('Entrega (JSON) la siguiente clínica aprobada por crear y la marca «creando»');
+
+// Las contraseñas llegan por la entrada estándar: como argumento quedarían a la
+// vista de cualquiera que liste los procesos.
+Artisan::command('cuentas:alta-resultado {id} {resultado : lista o error}', function (Altas $altas) {
+    $alta = Alta::findOrFail((int) $this->argument('id'));
+    $entrada = (string) stream_get_contents(STDIN);
+    if ($this->argument('resultado') === 'lista') {
+        $altas->quedoLista($alta, json_decode($entrada, true, flags: JSON_THROW_ON_ERROR));
+    } else {
+        $altas->seDetuvo($alta, $entrada);
+    }
+    $this->info($alta->nombre().': '.$alta->etiquetaEstado());
+})->purpose('Recibe del servidor cómo terminó una clínica: los accesos (JSON) o el error');
+
+Artisan::command('cuentas:altas-limpiar', function (Altas $altas) {
+    $this->info($altas->olvidarAccesos().' acceso(s) olvidados.');
+})->purpose('Borra las contraseñas de las clínicas entregadas hace más de unos días');
+Schedule::command('cuentas:altas-limpiar')->daily();
 
 Artisan::command('cuentas:demo-dental {ids?* : Solicitudes (por defecto, todas las de Odontología)} {--enviar : Crear los accesos y mandar los correos; sin esto solo muestra a quién}', function (ReenvioDemoDental $reenvio) {
     $candidatas = $reenvio->candidatas(array_map('intval', $this->argument('ids')));

@@ -22,7 +22,7 @@
   $logo = isset($message) ? $message->embed($logo) : 'data:image/png;base64,'.base64_encode(file_get_contents($logo));
 @endphp
 {{-- Texto de vista previa en la bandeja de entrada --}}
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">Recibimos {{ $recibimos }}. Antes de las {{ $promesaHora }} tendrás el enlace para entrar a {{ $marca }} y un técnico te escribirá por WhatsApp.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Recibimos {{ $recibimos }}. Falta un paso tuyo: cuéntanos cómo trabaja tu clínica (unos 5 minutos) y en menos de {{ $horas }} horas la tienes lista.</div>
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F7F4EE">
 <tr><td align="center" style="padding:28px 12px 40px">
@@ -46,7 +46,7 @@
         <tr><td class="pad" style="padding:34px 40px 8px;background:#E1F1F2">
           <p style="margin:0 0 10px;{{ $f }};font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#155E6B">Suscripción recibida</p>
           <h1 class="titulo" style="margin:0 0 12px;{{ $f }};font-size:29px;line-height:36px;font-weight:800;color:#23282E">¡Hola, {{ $nombre }}! Te damos la bienvenida a {{ $marca }}.</h1>
-          <p style="margin:0 0 28px;{{ $f }};font-size:16px;line-height:25px;color:#3A434C">Recibimos {{ $recibimos }} para <b>{{ $s->clinica }}</b> y nuestro equipo ya está preparando tu sistema. Gracias por confiar en nosotros.</p>
+          <p style="margin:0 0 28px;{{ $f }};font-size:16px;line-height:25px;color:#3A434C">Recibimos {{ $recibimos }} para <b>{{ $s->clinica }}</b> y ya puedes configurar tu clínica. Gracias por confiar en nosotros.</p>
         </td></tr>
       </table>
 
@@ -57,8 +57,8 @@
           <p style="margin:0 0 16px;{{ $f }};font-size:18px;font-weight:800;color:#23282E">Esto es lo que sigue</p>
 
           @foreach ([
-            ['1', 'Preparamos tu clínica', 'Creamos tu espacio en '.$marca.' con el nombre de '.$s->clinica.', listo para tus pacientes.'],
-            ['2', 'Te enviamos tu acceso', 'A más tardar a las '.$promesaHora.' ('.$promesaDia.') recibirás en este correo y por WhatsApp el enlace para entrar.'],
+            ['1', 'Configura tu clínica', 'Toca el botón de abajo y cuéntanos tus horarios, tu equipo y cómo quieres tu receta. Toma unos 5 minutos y puedes pausar y seguir después.'],
+            ['2', 'Te enviamos tus accesos', 'En menos de '.$horas.' horas desde que nos mandes tus datos te llega por correo la dirección de tu clínica con sus usuarios y contraseñas.'],
             ['3', 'Un técnico te acompaña', 'Alguien de nuestro equipo te escribirá por WhatsApp para ayudarte en tu primer ingreso y resolver tus dudas.'],
           ] as [$n, $titulo, $texto])
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:14px">
@@ -72,6 +72,13 @@
             </tr>
           </table>
           @endforeach
+
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 6px"><tr>
+            <td style="border-radius:12px;background:#1F7A8C">
+              <a href="{{ $formulario }}" target="_blank" style="display:inline-block;padding:16px 30px;{{ $f }};font-size:17px;font-weight:800;color:#FFFFFF;text-decoration:none;border-radius:12px">Configurar mi clínica</a>
+            </td>
+          </tr></table>
+          <p style="margin:0 0 20px;{{ $f }};font-size:13px;line-height:20px;color:#5C6670">El enlace es solo tuyo: no lo compartas fuera de tu clínica. ¿Prefieres que lo llenemos contigo? Escríbenos por WhatsApp. Si tu clínica es dental o veterinaria, escríbenos también: esas las preparamos aparte.</p>
         </td></tr>
 
         {{-- Resumen de la suscripción --}}

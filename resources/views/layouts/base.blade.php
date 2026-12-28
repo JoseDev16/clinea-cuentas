@@ -37,7 +37,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--teal-soft);borde
 .b-activa{background:#EAF6EE;color:#1F6B43}
 .b-atrasada{background:#FDEDE6;color:#9A3412}
 .b-cancelada{background:#EEE;color:#666}
-.b-instancia{background:#FDF2E1;color:#8A5A12}
+.b-instancia,.a-enviada{background:#FDF2E1;color:#8A5A12}
+.a-abierta,.a-anulada{background:#F1EFE8;color:#5F5E5A}
+.a-aprobada,.a-creando{background:#E1F1F2;color:#155E6B}
+.a-lista{background:#EAF6EE;color:#1F6B43}
+.a-error{background:#FDEDE6;color:#9A3412}
 .err{color:var(--bad);font-size:13px;margin-top:4px}
 </style>
 @stack('head')

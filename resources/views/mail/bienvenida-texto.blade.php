@@ -1,10 +1,11 @@
 ¡Hola, {{ $nombre }}! Te damos la bienvenida a {{ $marca }}.
 
-Recibimos {{ $recibimos }} para {{ $s->clinica }} y nuestro equipo ya está preparando tu sistema. Gracias por confiar en nosotros.
+Recibimos {{ $recibimos }} para {{ $s->clinica }} y ya puedes configurar tu clínica. Gracias por confiar en nosotros.
 
 ESTO ES LO QUE SIGUE
-1. Preparamos tu clínica: creamos tu espacio en {{ $marca }} con el nombre de {{ $s->clinica }}.
-2. Te enviamos tu acceso: a más tardar a las {{ $promesaHora }} ({{ $promesaDia }}) recibirás en este correo y por WhatsApp el enlace para entrar.
+1. Configura tu clínica (unos 5 minutos): cuéntanos tus horarios, tu equipo y cómo quieres tu receta en este enlace, que es solo tuyo:
+{{ $formulario }}
+2. Te enviamos tus accesos: en menos de {{ $horas }} horas desde que nos mandes tus datos te llega por correo la dirección de tu clínica con sus usuarios y contraseñas.
 3. Un técnico te acompaña: alguien de nuestro equipo te escribirá por WhatsApp para ayudarte en tu primer ingreso.
 
 {{ mb_strtoupper($tituloResumen) }}

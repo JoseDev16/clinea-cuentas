@@ -24,7 +24,7 @@ dd{font-weight:500;overflow-wrap:anywhere}
     @if ($s->instancia_lista_at)
       <span class="badge b-activa">Clínica activada {{ $s->instancia_lista_at->format('d/m/Y') }}</span>
     @elseif ($s->estado === 'suscrita')
-      <span class="badge b-instancia">Se suscribió: entregar su instancia antes de las {{ $s->instanciaPrometidaPara()?->format('g:i a d/m') }}</span>
+      <span class="badge b-instancia">Se suscribió: {{ $s->instanciaPrometidaPara() ? 'entregar su instancia antes de las '.$s->instanciaPrometidaPara()->format('g:i a d/m') : 'falta que llene su formulario' }}</span>
     @elseif (in_array($s->estado, ['activa', 'atrasada']))
       <span class="badge b-instancia">Pagó: falta activar su clínica</span>
     @endif
@@ -57,6 +57,11 @@ dd{font-weight:500;overflow-wrap:anywhere}
         <form method="POST" action="{{ route('cuentas.instancia', $s) }}">@csrf
           <button class="btn">{{ $s->instancia_lista_at ? 'Quitar marca de clínica activada' : 'Marcar clínica activada' }}</button>
         </form>
+        @if ($s->alta)
+          <a class="btn" href="{{ route('altas.show', $s->alta) }}">Formulario de su clínica: {{ mb_strtolower($s->alta->etiquetaEstado()) }}</a>
+        @elseif (! $s->instancia_lista_at)
+          <form method="POST" action="{{ route('cuentas.formulario', $s) }}">@csrf<button class="btn">Generar formulario de su clínica</button></form>
+        @endif
         <a class="btn" href="{{ route('cuentas.bienvenida.pdf', $s) }}" target="_blank" rel="noopener">Ver carta de bienvenida (PDF)</a>
         <form method="POST" action="{{ route('cuentas.bienvenida', $s) }}" data-confirmar="¿Enviar el correo de bienvenida a {{ $s->email }}?">@csrf
           <button class="btn">{{ $s->bienvenida_enviada_at ? 'Reenviar bienvenida' : 'Enviar bienvenida ahora' }}</button>

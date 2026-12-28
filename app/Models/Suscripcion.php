@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 class Suscripcion extends Model
@@ -38,6 +39,12 @@ class Suscripcion extends Model
         return $this->hasMany(Pago::class)->orderByDesc('numero');
     }
 
+    /** El formulario con el que configura su clínica (el último que no se anuló). */
+    public function alta(): HasOne
+    {
+        return $this->hasOne(Alta::class)->ofMany(['id' => 'max'], fn ($q) => $q->where('estado', '!=', 'anulada'));
+    }
+
     public function nombrePlan(): string
     {
         return config("clinea.planes.{$this->pais}.{$this->plan}.nombre", $this->plan);
@@ -70,10 +77,16 @@ class Suscripcion extends Model
         return $this->primer_pago_at && $cobro->gt($this->primer_pago_at->copy()->startOfDay()) ? $cobro : null;
     }
 
-    /** Hasta cuándo le prometimos tener lista su instancia (null si no se ha suscrito). */
+    /**
+     * Hasta cuándo le prometimos tener lista su instancia: las horas corren
+     * desde que nos manda sus datos (null si todavía no los manda). Las que se
+     * suscribieron antes de existir el formulario cuentan desde que pagaron.
+     */
     public function instanciaPrometidaPara(): ?Carbon
     {
-        return $this->suscrita_at?->copy()->addHours(config('clinea.horas_instancia'));
+        $desde = $this->alta ? $this->alta->enviada_at : $this->suscrita_at;
+
+        return $desde?->copy()->addHours(config('clinea.horas_instancia'));
     }
 
     public function enlaceWhatsApp(): string
