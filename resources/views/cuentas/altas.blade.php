@@ -10,8 +10,9 @@ table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(-
 th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:#FBFAF7}
 tr:last-child td{border-bottom:none}
-td a.fila{color:var(--ink);text-decoration:none;font-weight:700}
-@media (max-width:760px){.nuevo form{grid-template-columns:1fr}table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line)}td{border:none;padding:6px 14px}td:first-child{padding-top:14px}td:last-child{padding-bottom:14px}}
+td a.fila{color:var(--teal);font-weight:700}
+.accion{text-align:right;white-space:nowrap}
+@media (max-width:760px){.nuevo form{grid-template-columns:1fr}table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line)}td{border:none;padding:6px 14px}td:first-child{padding-top:14px}td:last-child{padding-bottom:14px}.accion{text-align:left}.accion .btn{width:100%}}
 </style>
 @endpush
 @section('cuerpo')
@@ -32,7 +33,7 @@ td a.fila{color:var(--ink);text-decoration:none;font-weight:700}
 
   @if ($altas->isNotEmpty())
     <table>
-      <thead><tr><th>Clínica</th><th>Dirección</th><th>Estado</th><th>Movimiento</th></tr></thead>
+      <thead><tr><th>Clínica</th><th>Dirección</th><th>Estado</th><th>Movimiento</th><th></th></tr></thead>
       <tbody>
       @foreach ($altas as $a)
         <tr>
@@ -41,6 +42,9 @@ td a.fila{color:var(--ink);text-decoration:none;font-weight:700}
           <td>{{ $a->dominio() ?? '—' }}</td>
           <td><span class="badge a-{{ $a->estado }}">{{ $a->vencida() ? 'Enlace vencido' : $a->etiquetaEstado() }}</span></td>
           <td><small class="muted">{{ $a->updated_at->locale('es')->diffForHumans() }}</small></td>
+          <td class="accion"><a class="btn {{ $a->estado === 'enviada' ? 'btn-primary' : '' }}" href="{{ route('altas.show', $a) }}">{{ match ($a->estado) {
+            'enviada' => 'Revisar y crear', 'error' => 'Ver qué pasó', 'abierta' => 'Ver enlace', default => 'Ver',
+          } }}</a></td>
         </tr>
       @endforeach
       </tbody>

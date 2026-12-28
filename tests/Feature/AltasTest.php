@@ -195,6 +195,7 @@ class AltasTest extends TestCase
         Mail::assertSent(Aviso::class, 1);
         Mail::assertSent(Aviso::class, fn ($m) => str_contains($m->asunto, 'llenó su formulario') && $m->hasTo('hello@fstudios.dev'));
         $this->get($alta->enlace())->assertOk()->assertSee('Recibimos los datos');
+        $this->actingAs($this->jose())->get('/cuentas/instancias')->assertOk()->assertSee('Revisar y crear')->assertSee(route('altas.show', $alta));
     }
 
     public function test_no_se_envia_ni_se_crea_un_formulario_incompleto(): void
