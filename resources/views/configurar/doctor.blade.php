@@ -7,7 +7,7 @@
 @endphp
 @section('contenido')
 <h1>¿Quién atiende?</h1>
-<p class="intro">Estos datos salen en el encabezado y en la firma de tus recetas.</p>
+<p class="intro">Estos datos salen en el encabezado y en la firma de tus recetas. Si en tu clínica atiende más de un doctor, pon aquí al principal: a los demás los agregamos después.</p>
 <form method="POST" action="{{ route('configurar.paso', [$token, 'doctor']) }}" novalidate>
   <div class="ficha">
     <div class="campo {{ $errors->has('tratamiento') ? 'con-error' : '' }}" role="radiogroup" aria-labelledby="r-trat">
@@ -17,6 +17,7 @@
           <label class="opcion" style="flex-basis:90px"><input type="radio" name="tratamiento" value="{{ $t }}" @checked($v('tratamiento', null) === $t)><span>{{ $t ?: 'Solo mi nombre' }}</span></label>
         @endforeach
       </div>
+      @error('tratamiento')<p class="err" role="alert">{{ $message }}</p>@enderror
     </div>
     <x-campo nombre="doctor" etiqueta="Nombre completo" ayuda="Sin el «Dr.» o «Dra.»: ya lo escogiste arriba.">
       <input id="doctor" name="doctor" value="{{ $v('doctor') }}" maxlength="120" autocomplete="name">

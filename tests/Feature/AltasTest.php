@@ -70,7 +70,7 @@ class AltasTest extends TestCase
 
     private function enviada(array $cambios = []): Alta
     {
-        $alta = $this->llenar($this->altas()->crear(para: 'Dra. Ana'), $cambios);
+        $alta = $this->llenar($this->altas()->crear(), $cambios);
         $this->post("/cuentas/configurar/{$alta->token}/enviar", ['notas' => 'También atiende el Dr. Ruiz']);
 
         return $alta->refresh();
@@ -94,8 +94,8 @@ class AltasTest extends TestCase
 
     public function test_jose_genera_un_enlace_y_solo_quien_lo_tiene_entra(): void
     {
-        $this->post('/cuentas/instancias', ['para' => 'Dra. Ana'])->assertRedirect('/cuentas/entrar');
-        $this->actingAs($this->jose())->post('/cuentas/instancias', ['para' => 'Dra. Ana', 'pais' => 'GT', 'con_whatsapp' => '1']);
+        $this->post('/cuentas/instancias')->assertRedirect('/cuentas/entrar');
+        $this->actingAs($this->jose())->post('/cuentas/instancias', ['pais' => 'GT', 'con_whatsapp' => '1'])->assertSessionHasNoErrors();
         $alta = Alta::sole();
         $this->actingAs($this->jose())->get("/cuentas/instancias/{$alta->id}")->assertOk()->assertSee($alta->token);
         auth()->logout();
@@ -123,6 +123,10 @@ class AltasTest extends TestCase
         $url = "/cuentas/configurar/{$alta->token}";
         $this->paso($alta, 'clinica', ['pais' => 'SV', 'clinica' => 'Clínica Sol', 'especialidad' => 'Pediatría', 'telefono' => '2222-3333', 'direccion' => 'San Salvador, centro'])->assertRedirect("{$url}/doctor");
         $this->get("{$url}/doctor")->assertOk()->assertSee('JVPM');
+        // Dr. o Dra. lo dice el doctor: si se lo salta, se le pregunta. «Solo mi nombre» sí vale.
+        $sinTitulo = ['doctor' => 'Juan Sol', 'junta' => '99', 'correo' => 'juan@sol.test'];
+        $this->followingRedirects()->paso($alta, 'doctor', $sinTitulo)->assertSee('Escoge cómo te presentas.');
+        $this->paso($alta, 'doctor', ['tratamiento' => ''] + $sinTitulo)->assertSessionHasNoErrors();
         $this->paso($alta, 'doctor', ['tratamiento' => 'Dr.', 'doctor' => 'Juan Sol', 'junta' => '99', 'correo' => 'juan@sol.test'])->assertRedirect("{$url}/horario");
         // Lo propuesto no cuenta como contestado: si se va aquí, al volver sigue aquí.
         $this->get($url)->assertRedirect("{$url}/horario");
@@ -153,7 +157,7 @@ class AltasTest extends TestCase
         $this->paso($alta, 'doctor', ['doctor' => 'Ana', 'correo' => 'hello@fstudios.dev'])->assertSessionHasErrors(['junta', 'correo']);
 
         // Cada quien con su correo: el sistema no admite dos usuarios con el mismo.
-        $this->paso($alta, 'doctor', ['doctor' => 'Ana Pérez', 'junta' => '1', 'correo' => 'ana@correo.test']);
+        $this->paso($alta, 'doctor', ['tratamiento' => 'Dra.', 'doctor' => 'Ana Pérez', 'junta' => '1', 'correo' => 'ana@correo.test']);
         $this->paso($alta, 'equipo', ['asistente' => '1', 'asistente_nombre' => 'Luisa', 'asistente_correo' => 'ANA@correo.test', 'administra' => 'otra', 'admin_nombre' => 'Carlos', 'admin_correo' => 'ana@correo.test'])
             ->assertSessionHasErrors(['asistente_correo', 'admin_correo']);
     }

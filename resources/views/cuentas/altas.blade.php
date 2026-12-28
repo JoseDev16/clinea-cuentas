@@ -3,7 +3,7 @@
 @push('head')
 <style>
 .nuevo summary{cursor:pointer;font-weight:700;font-size:16px;min-height:32px;display:flex;align-items:center}
-.nuevo form{display:grid;grid-template-columns:2fr 1fr auto auto;gap:14px;align-items:end;margin-top:6px}
+.nuevo form{display:grid;grid-template-columns:minmax(200px,280px) auto auto;justify-content:start;gap:14px 20px;align-items:end;margin-top:6px}
 .marca{display:flex;align-items:center;gap:9px;min-height:44px;margin:0}
 .marca input{width:20px;height:20px;min-height:0}
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:18px}
@@ -22,9 +22,8 @@ td a.fila{color:var(--ink);text-decoration:none;font-weight:700}
 
   <details class="card nuevo" @if ($errors->any() || $altas->isEmpty()) open @endif>
     <summary>+ Nuevo formulario de instancia</summary>
+    <p class="muted" style="font-size:15px">Genera el enlace y pásaselo al doctor: su nombre, su clínica y todo lo demás lo escribe él o ella.</p>
     <form method="POST" action="{{ route('altas.store') }}">@csrf
-      <div><label for="para">¿Para quién es?</label><input id="para" name="para" value="{{ old('para') }}" maxlength="120" placeholder="Dra. Ana Pérez" required>
-        @error('para')<p class="err">{{ $message }}</p>@enderror</div>
       <div><label for="pais">País</label><select id="pais" name="pais"><option value="">Que lo escoja</option>@foreach (config('clinea.altas.paises') as $k => $p)<option value="{{ $k }}" @selected(old('pais') === $k)>{{ config("clinea.paises.{$k}") }}</option>@endforeach</select></div>
       <label class="marca" title="Recordatorios y confirmación de citas por WhatsApp"><input type="checkbox" name="con_whatsapp" value="1" @checked(old('con_whatsapp'))> Con WhatsApp</label>
       <button class="btn btn-primary">Generar enlace</button>
@@ -37,7 +36,8 @@ td a.fila{color:var(--ink);text-decoration:none;font-weight:700}
       <tbody>
       @foreach ($altas as $a)
         <tr>
-          <td><a class="fila" href="{{ route('altas.show', $a) }}">{{ $a->nombre() }}</a><br><small class="muted">{{ $a->para && $a->para !== $a->nombre() ? $a->para.' · ' : '' }}{{ config('clinea.paises.'.$a->dato('pais'), 'Sin país') }}{{ $a->con_whatsapp ? ' · WhatsApp' : '' }}{{ $a->suscripcion_id ? ' · Pagó por Wompi' : '' }}</small></td>
+          @php($doctor = trim($a->dato('tratamiento').' '.$a->dato('doctor')))
+          <td><a class="fila" href="{{ route('altas.show', $a) }}">{{ $a->nombre() }}</a><br><small class="muted">{{ $doctor ? $doctor.' · ' : '' }}{{ config('clinea.paises.'.$a->dato('pais'), 'Sin país') }}{{ $a->con_whatsapp ? ' · WhatsApp' : '' }}{{ $a->suscripcion_id ? ' · Pagó por Wompi' : '' }}</small></td>
           <td>{{ $a->dominio() ?? '—' }}</td>
           <td><span class="badge a-{{ $a->estado }}">{{ $a->vencida() ? 'Enlace vencido' : $a->etiquetaEstado() }}</span></td>
           <td><small class="muted">{{ $a->updated_at->locale('es')->diffForHumans() }}</small></td>

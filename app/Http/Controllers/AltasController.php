@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Alta;
 use App\Models\Suscripcion;
 use App\Services\Altas;
-use App\Support\FormularioPublico;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -27,16 +26,11 @@ class AltasController
 
     public function store(Request $request)
     {
-        $request->merge(['para' => FormularioPublico::limpiar($request->input('para'))]);
-        $datos = $request->validate([
-            'para' => ['required', 'string', 'max:120'],
-            'pais' => ['nullable', Rule::in(array_keys(config('clinea.altas.paises')))],
-        ], ['para.required' => 'Escribe para quién es, para reconocerlo en la lista.']);
+        $datos = $request->validate(['pais' => ['nullable', Rule::in(array_keys(config('clinea.altas.paises')))]]);
 
         $alta = $this->altas->crear(
             array_filter(['pais' => $datos['pais'] ?? null]),
             conWhatsapp: $request->boolean('con_whatsapp'),
-            para: $datos['para'],
         );
 
         return redirect()->route('altas.show', $alta)->with('ok', 'Enlace listo: cópialo o mándalo por WhatsApp.');

@@ -54,7 +54,8 @@ class PasosAlta
                 'direccion' => $texto('direccion'),
             ],
             'doctor' => [
-                'tratamiento' => self::cadena($enviado, 'tratamiento'),
+                // «Solo mi nombre» llega vacío; si no tocó ninguna opción, no llega.
+                'tratamiento' => array_key_exists('tratamiento', $enviado) ? self::cadena($enviado, 'tratamiento') : null,
                 'doctor' => $nombre('doctor'),
                 'junta' => $texto('junta'),
                 'descripcion' => $texto('descripcion'),
@@ -137,7 +138,7 @@ class PasosAlta
                 'direccion' => ['required', 'string', 'min:8', 'max:200'],
             ],
             'doctor' => [
-                'tratamiento' => [Rule::in(self::TRATAMIENTOS)],
+                'tratamiento' => ['present', self::tratamientoEscogido()],
                 'doctor' => $nombre,
                 'junta' => [in_array($datos['especialidad'] ?? '', config('clinea.altas.junta_opcional'), true) ? 'nullable' : 'required', 'string', 'max:40'],
                 'descripcion' => ['nullable', 'string', 'max:100'],
@@ -177,6 +178,7 @@ class PasosAlta
         'pais.*' => 'Escoge el país de tu clínica.',
         'especialidad.*' => 'Escoge tu especialidad.',
         'telefono.regex' => 'Escribe solo números, espacios y guiones.',
+        'tratamiento.*' => 'Escoge cómo te presentas.',
         'junta.required' => 'Falta tu número: sale en la firma de tus recetas.',
         'regex' => 'Usa solo letras, números y signos comunes (. , - \' & #).',
         'not_regex' => 'Escribe solo el nombre, sin enlaces ni páginas web.',
@@ -198,6 +200,15 @@ class PasosAlta
         $valor = $enviado[$clave] ?? '';
 
         return is_scalar($valor) ? trim((string) $valor) : '';
+    }
+
+    private static function tratamientoEscogido(): Closure
+    {
+        return function ($campo, $valor, $falla) {
+            if (! in_array($valor, self::TRATAMIENTOS, true)) {
+                $falla('Escoge cómo te presentas.');
+            }
+        };
     }
 
     private static function ochoDigitos(): Closure
