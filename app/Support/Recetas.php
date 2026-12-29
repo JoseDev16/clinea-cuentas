@@ -15,7 +15,7 @@ class Recetas
     public const DISENOS = [
         'clasico' => ['emr' => 'clinea', 'nombre' => 'Clásico', 'nota' => 'Tu logo y tus datos arriba, limpio y ordenado.'],
         'banda' => ['emr' => 'reumatologia', 'nombre' => 'Con banda de color', 'nota' => 'Encabezado de color y tus datos de contacto a un lado.'],
-        'recetario' => ['emr' => 'avatrauma', 'nombre' => 'Recetario impreso', 'nota' => 'Como el talonario de siempre, con tu logo en grande.'],
+        'recetario' => ['emr' => 'avatrauma', 'nombre' => 'Recetario impreso', 'nota' => 'Como el talonario de siempre, con tu logo en grande. Escógelo solo si tu logo ya trae el nombre de tu clínica.'],
     ];
 
     public const PALETAS = [

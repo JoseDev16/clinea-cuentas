@@ -26,7 +26,8 @@
 .propios{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}
 .propios input[type=color]{width:120px;padding:5px;cursor:pointer}
 .modelos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.modelo{display:block;position:relative;margin:0;cursor:pointer;border:2px solid var(--line);border-radius:16px;padding:14px;background:#FBFAF7}
+.modelos>div{display:flex;flex-direction:column}
+.modelo{flex:1;display:block;position:relative;margin:0;cursor:pointer;border:2px solid var(--line);border-radius:16px;padding:14px;background:#FBFAF7}
 .modelo>input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
 .modelo:has(input:checked){border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 2px var(--teal)}
 .modelo:has(input:focus-visible){outline:3px solid var(--amber);outline-offset:3px}

@@ -134,7 +134,9 @@ class AltasTest extends TestCase
         $this->paso($alta, 'horario', ['horario' => $this->horario(), 'duracion' => '20'])->assertRedirect("{$url}/equipo");
         $this->get("{$url}/equipo")->assertOk()->assertSee('Dr. Juan Sol');
         $this->paso($alta, 'equipo', ['asistente' => '0', 'administra' => 'doctor'])->assertRedirect("{$url}/receta");
+        // El recetario impreso pone solo el logo: hay que avisarlo antes de escoger.
         $this->get("{$url}/receta")->assertOk()->assertSee('Recetario impreso')
+            ->assertSee('Escógelo solo si tu logo ya trae el nombre de tu clínica.')
             // Los nombres internos de los diseños son clínicas de otros clientes.
             ->assertDontSee('avatrauma')->assertDontSee('beltran')->assertDontSee('genesis');
         $this->paso($alta, 'receta', ['diseno' => 'recetario', 'colores' => 'azul'])->assertRedirect("{$url}/revisar");
