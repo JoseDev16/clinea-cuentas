@@ -309,6 +309,38 @@ class DemoTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/cuentas/demos')->assertSee('en odontohn.clinea.app')->assertSee('en odonto.clinea.app');
     }
 
+    public function test_un_psicologo_va_a_la_demo_de_psicologia_sea_de_donde_sea(): void
+    {
+        $this->conDemosDentales();
+        config(['clinea.demo.psico' => ['url' => 'https://psico.clinea.app', 'token' => 'tok-psico']]);
+        Http::fake(['psico.clinea.app/api/accesos-demo' => Http::response([
+            'url' => 'https://psico.clinea.app/login', 'correo' => 'ana@correo.com', 'password' => 'Clave12345',
+            'expira_en' => '2026-10-10T10:00:00-06:00', 'nuevo' => true,
+        ], 201)]);
+
+        $this->withServerVariables(['GEOIP_COUNTRY' => 'SV'])->post('/demo', $this->datos(['especialidad' => 'Psicología', 'email' => 'sv@correo.com']))->assertOk();
+        $this->withServerVariables(['GEOIP_COUNTRY' => 'HN'])->post('/demo', $this->datos(['especialidad' => 'Psicología', 'email' => 'hn@correo.com', 'whatsapp' => '+504 9000 0000']))->assertOk();
+        // Psiquiatría receta: sigue en la demo médica.
+        $this->withServerVariables(['GEOIP_COUNTRY' => 'SV'])->post('/demo', $this->datos(['especialidad' => 'Psiquiatría', 'email' => 'med@correo.com']))->assertOk();
+
+        $this->assertSame(['psico', 'psico', 'sv'], SolicitudDemo::orderBy('id')->pluck('instancia')->all());
+        Http::assertSent(fn ($r) => $r->url() === 'https://psico.clinea.app/api/accesos-demo' && $r->hasHeader('Authorization', 'Bearer tok-psico') && $r['pais'] === 'HN');
+        Mail::assertSent(DemoLista::class, fn (DemoLista $m) => $m->esPsico() && $m->attachments() === []
+            && str_contains($m->envelope()->subject, 'para psicólogos') && str_contains($m->render(), 'nota de sesión')
+            && ! str_contains($m->render(), 'recorrido'));
+        $this->actingAs(User::factory()->create())->get('/cuentas/demos')->assertSee('en psico.clinea.app');
+    }
+
+    public function test_sin_demo_de_psicologia_el_psicologo_va_a_la_medica_de_su_pais(): void
+    {
+        $this->conDemosDentales();
+        config(['clinea.demo.psico.token' => null]);
+
+        $this->withServerVariables(['GEOIP_COUNTRY' => 'HN'])->post('/demo', $this->datos(['especialidad' => 'Psicología', 'whatsapp' => '+504 9000 0000']))->assertOk();
+
+        $this->assertSame('hn', SolicitudDemo::sole()->instancia);
+    }
+
     public function test_sin_demo_dental_el_odontologo_va_a_la_medica(): void
     {
         $this->conDemoHonduras();

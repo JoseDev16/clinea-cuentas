@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\SolicitudDemo;
 use App\Services\Bienvenidas;
+use App\Services\InstanciaDemo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -36,6 +37,12 @@ class DemoLista extends Mailable
         return str_starts_with((string) $this->solicitud->instancia, 'odonto');
     }
 
+    /** ¿Es la demo de psicología? */
+    public function esPsico(): bool
+    {
+        return $this->solicitud->instancia === InstanciaDemo::PSICO;
+    }
+
     public function envelope(): Envelope
     {
         $marca = config('clinea.marca');
@@ -46,6 +53,7 @@ class DemoLista extends Mailable
             subject: match (true) {
                 $this->reenvio => "{$marca} para odontólogos: tu nueva demo con odontograma",
                 $this->esDental() => "Tu demo de {$marca} para odontólogos está lista: pruébala ".config('clinea.demo.duracion'),
+                $this->esPsico() => "Tu demo de {$marca} para psicólogos está lista: pruébala ".config('clinea.demo.duracion'),
                 default => "Tu demo de {$marca} está lista: entra y pruébala ".config('clinea.demo.duracion'),
             },
         );
@@ -79,6 +87,7 @@ class DemoLista extends Mailable
                 'correoSoporte' => config('clinea.correo_soporte'),
                 'direccion' => config('clinea.direccion_fstudios'),
                 'dental' => $this->esDental(),
+                'psico' => $this->esPsico(),
                 'reenvio' => $this->reenvio,
             ],
         );

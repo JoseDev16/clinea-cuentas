@@ -45,6 +45,10 @@
           <p style="margin:0 0 10px;{{ $f }};font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#155E6B">Tu demo está lista</p>
           <h1 class="titulo" style="margin:0 0 12px;{{ $f }};font-size:29px;line-height:36px;font-weight:800;color:#23282E">¡Hola, {{ $nombre }}! Ya puedes probar {{ $marca }} para odontólogos.</h1>
           <p style="margin:0;{{ $f }};font-size:16px;line-height:25px;color:#3A434C">Te preparamos un acceso de <b>{{ $duracion }}</b> con odontograma, presupuestos y tratamientos por cuotas. Te adjuntamos una guía en PDF que lo explica con ejemplos.</p>
+          @elseif ($psico)
+          <p style="margin:0 0 10px;{{ $f }};font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#155E6B">Tu demo está lista</p>
+          <h1 class="titulo" style="margin:0 0 12px;{{ $f }};font-size:29px;line-height:36px;font-weight:800;color:#23282E">¡Hola, {{ $nombre }}! Ya puedes probar {{ $marca }} para psicólogos.</h1>
+          <p style="margin:0;{{ $f }};font-size:16px;line-height:25px;color:#3A434C">Te preparamos un acceso de <b>{{ $duracion }}</b> con nota de sesión, citas fijas, sesiones en línea y consentimientos listos para firmar.</p>
           @else
           <p style="margin:0 0 10px;{{ $f }};font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#155E6B">Tu demo está lista</p>
           <h1 class="titulo" style="margin:0 0 12px;{{ $f }};font-size:29px;line-height:36px;font-weight:800;color:#23282E">¡Hola, {{ $nombre }}! Ya puedes probar {{ $marca }}.</h1>
@@ -78,11 +82,16 @@
             ['La guía adjunta te lo explica', 'Cómo se marca la boca, cómo sale el presupuesto, cómo se cobran las cuotas. Son 12 páginas con capturas reales.'],
             ['Úsala como en tu clínica', 'Entras como odontólogo: crea pacientes, marca odontogramas, arma presupuestos y prueba todo lo que quieras.'],
             ['Solo datos de prueba', 'Es una clínica de demostración que comparten otros odontólogos: no escribas datos reales de tus pacientes.'],
+          ] : ($psico ? [
+            ['Ya tienes cuatro pacientes de ejemplo', 'Una cita fija semanal, un paciente en línea, una adolescente y un niño con el consentimiento de su familia.'],
+            ['Inicia la atención de uno', 'Arriba de la nota verás en qué quedaron la sesión anterior: el plan y las tareas que le dejaste.'],
+            ['Úsala como en tu consultorio', 'Crea pacientes, agenda citas fijas, escribe tus notas y prueba todo lo que quieras.'],
+            ['Solo datos de prueba', 'Tú solo ves tus pacientes, pero es una demostración que comparten otros psicólogos: no escribas datos reales.'],
           ] : [
             ['Te guiamos paso a paso', 'Al entrar se abre un recorrido que te enseña a agendar, atender una consulta, hacer la receta en PDF y cobrar, haciéndolo de verdad.'],
             ['Úsala como en tu consultorio', 'Entras como doctor: crea pacientes, atiende consultas y prueba todo lo que quieras.'],
             ['Solo datos de prueba', 'Es una clínica de demostración que comparten otros doctores: no escribas datos reales de tus pacientes.'],
-          ] as [$titulo, $texto])
+          ]) as [$titulo, $texto])
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:12px">
             <tr>
               <td width="22" valign="top" style="{{ $f }};font-size:18px;font-weight:800;color:#E8A23D;line-height:22px">•</td>

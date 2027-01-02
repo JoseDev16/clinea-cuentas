@@ -17,13 +17,19 @@ class InstanciaDemo
 {
     public const CUENTA_EXISTENTE = 'cuenta_existente';
 
-    public const INSTANCIAS = ['sv', 'hn', 'gt', 'odonto', 'odontohn', 'odontogt'];
+    /** La demo de psicología (psico.clinea.app), una sola para todos los países. */
+    public const PSICO = 'psico';
+
+    public const INSTANCIAS = ['sv', 'hn', 'gt', 'odonto', 'odontohn', 'odontogt', self::PSICO];
 
     /** La demo médica de cada país (El Salvador es la de siempre: «sv»). */
     private const POR_PAIS = ['HN' => 'hn', 'GT' => 'gt'];
 
     /** La especialidad del formulario que va a las demos dentales. */
     public const ODONTOLOGIA = 'Odontología';
+
+    /** La que va a la demo de psicología. */
+    public const PSICOLOGIA = 'Psicología';
 
     public function configurada(string $instancia = 'sv'): bool
     {
@@ -32,8 +38,8 @@ class InstanciaDemo
 
     /**
      * A qué demo va un doctor según su país y su especialidad. Los odontólogos
-     * van a la demo dental (la de Honduras si es de allá); los demás, a la
-     * médica de su país. Una demo sin token no existe: se cae a la siguiente
+     * van a la demo dental (la de Honduras si es de allá), los psicólogos a la
+     * de psicología y los demás a la médica de su país. Una demo sin token no existe: se cae a la siguiente
      * (dental de Honduras → dental de El Salvador → médica).
      */
     public function para(?string $pais, ?string $especialidad = null): string
@@ -48,6 +54,10 @@ class InstanciaDemo
                     return $instancia;
                 }
             }
+        }
+
+        if ($especialidad === self::PSICOLOGIA && $this->configurada(self::PSICO)) {
+            return self::PSICO;
         }
 
         return $this->configurada($medica) ? $medica : 'sv';

@@ -127,6 +127,12 @@ return [
             'url' => env('CLINEA_DEMO_ODONTOGT_URL', 'https://odontogt.clinea.app'),
             'token' => env('CLINEA_DEMO_ODONTOGT_API_TOKEN'),
         ],
+        // Psicólogos: nota de sesión, citas fijas, sesiones en línea y
+        // consentimientos. Una sola para todos los países. Sin token, van a la médica.
+        'psico' => [
+            'url' => env('CLINEA_DEMO_PSICO_URL', 'https://psico.clinea.app'),
+            'token' => env('CLINEA_DEMO_PSICO_API_TOKEN'),
+        ],
         // Cuánto dura el acceso, en palabras (lo decide User::HORAS_DEMO en el EMR).
         'duracion' => '7 días',
         // Solicitudes con el mismo correo en 24 h (cada una genera otra contraseña).

@@ -6,6 +6,10 @@ Hace unos días te enviamos una demo de {{ $marca }}. Ahora preparamos una versi
 ¡Hola, {{ $nombre }}! Ya puedes probar {{ $marca }} para odontólogos.
 
 Te preparamos un acceso de {{ $duracion }} con odontograma, presupuestos y tratamientos por cuotas. Te adjuntamos una guía en PDF.
+@elseif ($psico)
+¡Hola, {{ $nombre }}! Ya puedes probar {{ $marca }} para psicólogos.
+
+Te preparamos un acceso de {{ $duracion }} con nota de sesión, citas fijas, sesiones en línea y consentimientos listos para firmar.
 @else
 ¡Hola, {{ $nombre }}! Ya puedes probar {{ $marca }}.
 
@@ -23,6 +27,10 @@ PARA APROVECHARLA
 - Ya tienes cuatro pacientes de ejemplo: rehabilitación por cuotas, ortodoncia, un niño con dentición mixta y un presupuesto por aceptar.
 - La guía adjunta explica el odontograma, los presupuestos y las cuotas con capturas reales.
 - Es una clínica de demostración compartida: no escribas datos reales de tus pacientes.
+@elseif ($psico)
+- Ya tienes cuatro pacientes de ejemplo: una cita fija semanal, un paciente en línea, una adolescente y un niño con el consentimiento de su familia.
+- Inicia la atención de uno: arriba de la nota verás en qué quedaron la sesión anterior.
+- Tú solo ves tus pacientes, pero es una demostración compartida: no escribas datos reales de tus pacientes.
 @else
 - Al entrar se abre un recorrido que te guía paso a paso.
 - Entras como doctor: crea pacientes, atiende consultas y prueba todo.
