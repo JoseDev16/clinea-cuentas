@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Carbon\CarbonInterface;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
@@ -106,6 +107,32 @@ class InstanciaDemo
         }
 
         return $r;
+    }
+
+    /**
+     * Más días para una demo, con su mismo usuario y contraseña. Null si en la
+     * instancia ese correo ya no es una demo.
+     *
+     * @return array{url: string, correo: string, expira_en: string}|null
+     */
+    public function extender(string $correo, CarbonInterface $hasta, string $instancia = 'sv'): ?array
+    {
+        if (! $this->configurada($instancia)) {
+            throw new RuntimeException("Falta el token de la demo «{$instancia}» en el .env");
+        }
+
+        $r = $this->cliente($instancia)->timeout(20)
+            ->post('/api/accesos-demo/extender', ['correo' => $correo, 'expira_en' => $hasta->toIso8601String()]);
+
+        if ($r->status() === 404 && $r->json('error') === 'no_es_demo') {
+            return null;
+        }
+        $datos = $r->throw()->json();
+        if (empty($datos['url']) || empty($datos['expira_en'])) {
+            throw new RuntimeException('La instancia demo no confirmó la extensión.');
+        }
+
+        return $datos;
     }
 
     /**

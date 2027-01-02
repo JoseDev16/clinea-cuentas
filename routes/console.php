@@ -3,6 +3,7 @@
 use App\Models\Alta;
 use App\Services\Altas;
 use App\Services\InstanciaDemo;
+use App\Services\MensajesDemo;
 use App\Services\ReenvioDemoDental;
 use App\Models\User;
 use App\Services\ActividadDemos;
@@ -63,6 +64,13 @@ Schedule::command('cuentas:pagos-unicos')->everyFiveMinutes()->withoutOverlappin
 
 // Cada 10 minutos: quién entró a su demo (para el panel de demos).
 Schedule::command('cuentas:actividad-demos')->everyTenMinutes()->withoutOverlapping();
+
+Artisan::command('cuentas:mensajes-demo', function (MensajesDemo $mensajes) {
+    $this->info($mensajes->revisar().' mensaje(s) enviados.');
+})->purpose('WhatsApp a quien pidió la demo: al pedirla y a las 3 horas, según si entró o no');
+
+// Cada minuto, para que el primero llegue casi al pedir la demo.
+Schedule::command('cuentas:mensajes-demo')->everyMinute()->withoutOverlapping(10);
 
 // Los dos comandos con los que el servidor crea las clínicas aprobadas en el
 // panel. Los corre root cada minuto (scripts/servidor/atender-altas.sh del EMR).

@@ -1,5 +1,8 @@
 <?php
 
+// Texto de las plantillas demo_activada y hn_demo_activada (aprobadas en Twilio).
+$bienvenida = 'Hola {{1}}, gracias por solicitar su acceso de demostración a Clinea. Su cuenta de demostración ya está activa. Enviamos los datos de acceso a su correo. Si no los encuentra en la bandeja de entrada, revise la carpeta de correo no deseado. El acceso estará disponible hasta el {{2}}. Si tiene alguna duda, responda a este mensaje.';
+
 return [
 
     /*
@@ -135,6 +138,43 @@ return [
         ],
         // Cuánto dura el acceso, en palabras (lo decide User::HORAS_DEMO en el EMR).
         'duracion' => '7 días',
+        // Más días que el agente de ventas puede dar por su cuenta: cuántos, cuántas
+        // veces por teléfono y desde cuántos días antes de vencer. Pasado el
+        // máximo, lo decide una persona.
+        'extension' => ['dias' => 7, 'maximo' => 2, 'margen_dias' => 3],
+        // WhatsApp automáticos (MensajesDemo): uno al pedir la demo y otro a las
+        // 3 horas. Apagados hasta que WhatsApp apruebe sus plantillas; cada uno
+        // se enciende por separado.
+        'mensajes' => [
+            'inicial' => (bool) env('CLINEA_DEMO_MENSAJE_INICIAL', false),
+            'control' => (bool) env('CLINEA_DEMO_MENSAJE_CONTROL', false),
+            // https://agente.fstudios.dev/api/canales/{canal}/plantillas y el token de ese canal.
+            'url' => env('CLINEA_MENSAJES_URL'),
+            'token' => env('CLINEA_MENSAJES_TOKEN'),
+            // Por ahora solo las demos médicas de El Salvador y Honduras: los
+            // odontólogos, los psicólogos y Guatemala esperan su propia plantilla.
+            'instancias' => ['sv', 'hn'],
+            'horas_control' => 3,
+            // El control solo sale entre estas horas (8 a. m. a 8 p. m.).
+            'desde' => 8,
+            'hasta' => 20,
+            // El botón de cada plantilla inicial abre una demo fija: por eso hay
+            // una por instancia. La que falte no manda mensaje inicial.
+            'plantillas' => [
+                'inicial' => [
+                    'sv' => ['sid' => 'HXdc4a78abc76c4a9d0303afb5015dd6bd', 'variables' => 2, 'texto' => $bienvenida],
+                    'hn' => ['sid' => 'HX3d2fcab3d0940c32d5c7769dec48c081', 'variables' => 2, 'texto' => $bienvenida],
+                    // Mandadas a aprobación el 2027-01-01. Al aprobarse, sumar su demo a «instancias».
+                    'gt' => ['sid' => 'HXbdbebd0ab4851ba386604d2499a2647a', 'variables' => 2, 'texto' => $bienvenida],
+                    'odonto' => ['sid' => 'HX746b528ff0299128282b5a614241c12a', 'variables' => 2, 'texto' => $bienvenida],
+                    'odontohn' => ['sid' => 'HX16744459a8d56aa671594fab3cd719ef', 'variables' => 2, 'texto' => $bienvenida],
+                    'odontogt' => ['sid' => 'HX0c3530c33fc55db9b9b52208f4216945', 'variables' => 2, 'texto' => $bienvenida],
+                    'psico' => ['sid' => 'HX46391686c53aa1a5e042359264d0957c', 'variables' => 2, 'texto' => $bienvenida],
+                ],
+                'no_entro' => ['sid' => 'HX28215b3ca3e0e509c8a5ef9f8fb416e7', 'variables' => 2, 'texto' => 'Hola, {{1}}. Le saluda Sofía, del equipo de Clinea. Su acceso de prueba ya está listo y sigue activo hasta el {{2}}. Se lo enviamos al correo que nos dejó; si no lo encuentra, revise la carpeta de spam o dígame y se lo vuelvo a enviar. ¿Pudo entrar sin problema?'],
+                'opinion' => ['sid' => 'HX74474b2730b8fc5a5b21be5fc5467ca9', 'variables' => 1, 'texto' => 'Hola, {{1}}. Le saluda Sofía, del equipo de Clinea. Gracias por probar el sistema con el acceso que solicitó. Si algo no le quedó claro, me cuenta y lo resolvemos; y si quiere, le explico cómo quedaría con el nombre y el logo de su consultorio. ¿Qué le pareció la prueba?'],
+            ],
+        ],
         // Solicitudes con el mismo correo en 24 h (cada una genera otra contraseña).
         'maximo_por_correo' => 2,
     ],

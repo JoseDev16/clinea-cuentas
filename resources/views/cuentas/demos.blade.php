@@ -48,6 +48,7 @@ tr:last-child td{border-bottom:none}
             <span class="badge b-{{ $d->estado }}">{{ $d->etiquetaEstado() }}</span>
             @if ($d->instancia !== 'sv')<br><small class="muted">en {{ app(\App\Services\InstanciaDemo::class)->dominio($d->instancia) }}</small>@endif
             @if ($d->demo_expira_at)<br><small class="muted">{{ $d->vigente() ? 'vence '.$d->demo_expira_at->diffForHumans() : 'venció '.$d->demo_expira_at->format('d/m H:i') }}</small>@endif
+            @if ($d->extensiones)<br><small class="muted">extendida {{ $d->extensiones === 1 ? '1 vez' : $d->extensiones.' veces' }} por chat</small>@endif
             @if ($d->detalle && $d->estado !== 'enviada')<br><small class="muted">{{ $d->detalle }}</small>@endif
           </td>
           <td>
@@ -60,6 +61,7 @@ tr:last-child td{border-bottom:none}
               <span class="badge b-no-entro">✗ No ha entrado</span>
               @if ($d->whatsapp)<br><small class="muted">escríbele por WhatsApp</small>@endif
             @endif
+            @foreach ($d->mensajesEnviados() as $linea)<br><small class="muted">WhatsApp: {{ $linea }}</small>@endforeach
           </td>
           <td>{{ $d->created_at->format('d/m/Y H:i') }}</td>
           <td>

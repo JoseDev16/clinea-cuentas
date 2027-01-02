@@ -100,4 +100,81 @@ class AgentesDemoTest extends TestCase
         $this->assertSame('Pediatría', AgentesController::especialidad('pediatria'));
         $this->assertSame('Otra especialidad', AgentesController::especialidad('urólogo'));
     }
+
+    private function demo(array $extra = []): SolicitudDemo
+    {
+        return SolicitudDemo::create($extra + ['nombre' => 'Ana', 'especialidad' => 'Pediatría', 'email' => 'ana@correo.com', 'pais' => 'SV',
+            'estado' => 'enviada', 'whatsapp' => '78845819', 'instancia' => 'sv', 'demo_expira_at' => now()->subDays(2)]);
+    }
+
+    private function extender(string $tel = '+503 7884 5819')
+    {
+        return $this->withToken('tok-agentes')->postJson('/cuentas/api/demo', ['extender' => true, 'telefono' => $tel]);
+    }
+
+    /** La instancia demo confirma la fecha que se le pide. */
+    private function demoConfirma(): void
+    {
+        Http::fake(['demo.clinea.app/api/accesos-demo/extender' => fn ($req) => Http::response([
+            'url' => 'https://demo.clinea.app/login', 'correo' => $req['correo'], 'expira_en' => $req['expira_en'],
+        ])]);
+    }
+
+    public function test_reactiva_una_demo_vencida_siete_dias_desde_hoy(): void
+    {
+        $this->freezeSecond();
+        $d = $this->demo();
+        $this->demoConfirma();
+
+        $r = $this->extender()->assertOk()->assertJsonPath('resultado', 'reactivada')->assertJsonPath('usuario', 'ana@correo.com');
+
+        $this->assertArrayNotHasKey('contrasena', $r->json());
+        $this->assertSame(now()->addDays(7)->timestamp, $d->refresh()->demo_expira_at->timestamp);
+        $this->assertSame(1, $d->extensiones);
+
+        // Repetir el pedido no suma más días.
+        $this->extender()->assertOk()->assertJsonPath('resultado', 'aun_vigente');
+        $this->assertSame(1, $d->refresh()->extensiones);
+        Http::assertSentCount(1);
+    }
+
+    public function test_extiende_la_que_esta_por_vencer_desde_su_vencimiento(): void
+    {
+        $this->freezeSecond();
+        $d = $this->demo(['demo_expira_at' => now()->addDay()]);
+        $this->demoConfirma();
+
+        $this->extender()->assertOk()->assertJsonPath('resultado', 'extendida');
+
+        $this->assertSame(now()->addDays(8)->timestamp, $d->refresh()->demo_expira_at->timestamp);
+    }
+
+    public function test_pasado_el_maximo_lo_decide_una_persona(): void
+    {
+        // Cuenta por teléfono: pedir otra demo no reinicia la cuenta.
+        $this->demo(['extensiones' => 2]);
+        $this->demo(['email' => 'otra@correo.com']);
+        Http::fake();
+
+        $this->extender()->assertOk()->assertJsonPath('resultado', 'limite');
+        Http::assertNothingSent();
+    }
+
+    public function test_extender_sin_demo_o_con_la_instancia_caida(): void
+    {
+        $this->extender('70001111')->assertNotFound()->assertJsonPath('resultado', 'sin_demo');
+
+        $d = $this->demo();
+        Http::fakeSequence('demo.clinea.app/*')->push(['error' => 'no_es_demo'], 404)->push('no existe', 404)->push('caído', 500);
+        $this->extender()->assertNotFound()->assertJsonPath('resultado', 'sin_demo');
+        $this->extender()->assertStatus(502)->assertJsonPath('resultado', 'fallo');
+        $this->extender()->assertStatus(502);
+        $this->assertSame(0, $d->refresh()->extensiones);
+        $this->assertTrue($d->demo_expira_at->isPast());
+    }
+
+    public function test_extender_pide_token(): void
+    {
+        $this->postJson('/cuentas/api/demo', ['extender' => true, 'telefono' => '78845819'])->assertUnauthorized();
+    }
 }

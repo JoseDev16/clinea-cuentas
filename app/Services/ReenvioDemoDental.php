@@ -66,6 +66,9 @@ class ReenvioDemoDental
             'pais' => $original->pais,
             'instancia' => $this->instancia->para($pais, InstanciaDemo::ODONTOLOGIA),
             'detalle' => "Reenvío de la demo dental (antes en la solicitud #{$original->id}).",
+            // No la pidió ahora: sin los WhatsApp automáticos de una demo nueva.
+            'mensaje_inicial' => 'no_aplica',
+            'mensaje_control' => 'no_aplica',
         ]);
 
         $acceso = $this->instancia->crearAcceso($nueva->nombre, $nueva->email, $nueva->especialidad, $pais, $nueva->instancia, $nueva->whatsapp);

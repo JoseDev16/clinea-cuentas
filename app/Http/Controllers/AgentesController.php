@@ -11,6 +11,7 @@ use App\Support\FormularioPublico;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -89,6 +90,10 @@ class AgentesController extends Controller
     {
         $this->autorizar($request);
 
+        if ($request->boolean('extender')) {
+            return $this->extenderDemo($request, $instancia);
+        }
+
         // «No encuentro el correo / no puedo entrar»: se le genera una contraseña
         // nueva a la demo vigente de ESTE teléfono y se la damos en el chat.
         if ($request->boolean('reenviar')) {
@@ -153,6 +158,8 @@ class AgentesController extends Controller
             'pais' => $pais,
             'instancia' => $instancia->para($pais, $especialidad),
             'detalle' => 'Pedida por WhatsApp al agente de ventas.',
+            'mensaje_inicial' => 'por_chat', // el acceso ya se lo dio Sofía en el chat
+            'mensaje_inicial_at' => now(),
         ]);
 
         try {
@@ -189,6 +196,65 @@ class AgentesController extends Controller
             'vence' => $acceso['expira_en'],
             'especialidad' => $especialidad,
         ], 201);
+    }
+
+    /**
+     * {extender: true, telefono}: le da más días a la última demo de ESTE
+     * teléfono, vigente o vencida, sin cambiarle la contraseña. Si le quedan
+     * varios días no hace nada, y por eso repetir la llamada no suma dos veces.
+     */
+    private function extenderDemo(Request $request, InstanciaDemo $instancia): JsonResponse
+    {
+        $tel = preg_replace('/\D+/', '', (string) $request->validate(['telefono' => ['required', 'string', 'max:30']])['telefono']);
+        abort_if(strlen($tel) < 8, 422, 'Teléfono incompleto.');
+        $regla = config('clinea.demo.extension');
+
+        // Dos pedidos a la vez del mismo teléfono: el segundo espera y ve la demo ya extendida.
+        return Cache::lock('extender-demo:'.substr($tel, -8), 40)->block(25, function () use ($tel, $regla, $instancia) {
+            $demos = SolicitudDemo::query()->where('estado', 'enviada')->whereNotNull('whatsapp')
+                ->latest('id')->limit(2000)->get()
+                ->filter(fn (SolicitudDemo $s) => self::mismoTelefono($s->whatsapp, $tel));
+            $d = $demos->first();
+            $sinDemo = ['resultado' => 'sin_demo', 'mensaje' => 'Este número no tiene una demo para extender. Ofrézcale crear una (nombre, especialidad y correo).'];
+            if (! $d) {
+                return response()->json($sinDemo, 404);
+            }
+
+            $vigente = (bool) $d->vigente();
+            if ($vigente && $d->demo_expira_at->gt(now()->addDays($regla['margen_dias']))) {
+                return response()->json(['resultado' => 'aun_vigente', 'usuario' => $d->email, 'vence' => $d->demo_expira_at->toIso8601String(),
+                    'enlace' => 'https://'.$instancia->dominio($d->instancia ?? 'sv').'/login',
+                    'mensaje' => 'Su prueba sigue activa y todavía le quedan días; no hizo falta extenderla.']);
+            }
+            if ($demos->sum('extensiones') >= $regla['maximo']) {
+                return response()->json(['resultado' => 'limite', 'mensaje' => 'Ya se le dieron más días '.$regla['maximo'].' veces. Darle más lo decide una persona del equipo.']);
+            }
+
+            $hasta = ($vigente ? $d->demo_expira_at->copy() : now())->addDays($regla['dias']);
+            try {
+                $acceso = $instancia->extender($d->email, $hasta, $d->instancia ?? 'sv');
+            } catch (Throwable $e) {
+                Log::error("No se pudo extender la demo (agente) {$d->id}", ['error' => $e->getMessage()]);
+
+                return response()->json(['resultado' => 'fallo', 'mensaje' => 'No se pudo extender la demo ahora. Páselo con una persona.'], 502);
+            }
+            if ($acceso === null) {
+                return response()->json($sinDemo, 404);
+            }
+
+            $d->update([
+                'demo_expira_at' => Carbon::parse($acceso['expira_en']),
+                'extensiones' => $d->extensiones + 1,
+                'extendida_at' => now(),
+            ]);
+
+            return response()->json([
+                'resultado' => $vigente ? 'extendida' : 'reactivada',
+                'enlace' => $acceso['url'],
+                'usuario' => $d->email,
+                'vence' => $acceso['expira_en'],
+            ]);
+        });
     }
 
     private function vigenteDe(string $digitos): ?SolicitudDemo
